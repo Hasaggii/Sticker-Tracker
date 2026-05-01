@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FWC Stickers">
+<meta name="theme-color" content="#0a0e1a">
+<title>⚽ FWC Sticker Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --border: #1e293b;
+    --accent: #f59e0b;
+    --accent2: #10b981;
+    --text: #f1f5f9;
+    --muted: #64748b;
+    --checked: #10b981;
+    --checked-bg: #052e16;
+    --unchecked: #1e293b;
+    --danger: #ef4444;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 0 0 80px 0;
+  }
+
+  header {
+    background: linear-gradient(135deg, #1a2744 0%, #0f172a 100%);
+    padding: 20px 16px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 2px solid var(--accent);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.5);
+  }
+
+  header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-shadow: 0 0 20px rgba(245,158,11,0.3);
+    line-height: 1;
+  }
+
+  header p {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .stats-bar {
+    display: flex;
+    gap: 12px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    background: var(--border);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .stat span {
+    color: var(--accent);
+    font-size: 0.85rem;
+  }
+
+  .search-bar {
+    margin: 12px 16px 0;
+    position: relative;
+  }
+
+  .search-bar input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px 10px 36px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .search-bar input:focus { border-color: var(--accent); }
+  .search-bar .icon {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .group-container {
+    padding: 0 12px;
+    margin-top: 20px;
+  }
+
+  .group-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.9rem;
+    color: var(--accent);
+    letter-spacing: 3px;
+    margin: 24px 0 8px 4px;
+    opacity: 0.7;
+  }
+
+  .country-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 12px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .country-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .country-header:active { background: rgba(255,255,255,0.03); }
+
+  .country-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.3rem;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .country-flag { font-size: 1.4rem; }
+
+  .country-progress {
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-weight: 600;
+    text-align: right;
+  }
+
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 0;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius: 0;
+    transition: width 0.3s ease;
+  }
+
+  .stickers-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    padding: 6px 8px 8px;
+  }
+
+  .sticker-btn {
+    aspect-ratio: 1;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    background: var(--unchecked);
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.1;
+    gap: 0px;
+    transition: all 0.12s ease;
+    -webkit-tap-highlight-color: transparent;
+    position: relative;
+    overflow: hidden;
+    padding: 2px;
+    touch-action: manipulation;
+    min-height: 44px;
+  }
+
+  .sticker-btn .btn-prefix {
+    font-size: 0.42rem;
+    opacity: 0.6;
+    letter-spacing: 0.2px;
+  }
+
+  .sticker-btn .btn-num {
+    font-size: 0.62rem;
+    font-weight: 800;
+  }
+
+  .sticker-btn:active { transform: scale(0.89); }
+
+  .sticker-btn.checked {
+    background: var(--checked-bg);
+    border-color: var(--checked);
+    color: var(--checked);
+  }
+
+  .sticker-btn.checked .btn-prefix { opacity: 0.5; }
+
+  .sticker-btn.checked::after {
+    content: '✓';
+    position: absolute;
+    top: 1px;
+    right: 3px;
+    font-size: 0.45rem;
+    color: var(--checked);
+    opacity: 0.8;
+  }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 1000;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .modal-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    background: #1a2236;
+    border: 1px solid var(--border);
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    padding: 24px 20px 40px;
+    width: 100%;
+    max-width: 420px;
+    transform: translateY(100%);
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .modal-overlay.active .modal {
+    transform: translateY(0);
+  }
+
+  .modal-handle {
+    width: 40px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin: 0 auto 20px;
+  }
+
+  .modal h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 1px;
+    color: var(--danger);
+    margin-bottom: 8px;
+  }
+
+  .modal p {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+
+  .modal p strong { color: var(--text); }
+
+  .modal-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .btn {
+    padding: 14px;
+    border-radius: 12px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn:active { transform: scale(0.97); }
+
+  .btn-cancel {
+    background: var(--border);
+    color: var(--muted);
+  }
+
+  .btn-confirm {
+    background: var(--danger);
+    color: white;
+  }
+
+  .fab {
+    position: fixed;
+    bottom: 20px;
+    right: 16px;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 50px;
+    padding: 12px 18px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(245,158,11,0.4);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    z-index: 200;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.15s;
+  }
+  .fab:active { transform: scale(0.95); }
+
+  .fwc-block {
+    background: linear-gradient(135deg, #1a2744, #111827);
+    border: 1px solid var(--accent);
+    border-radius: 14px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+
+  .fwc-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+  }
+
+  .fwc-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.3rem;
+    letter-spacing: 2px;
+    color: var(--accent);
+  }
+
+  .fwc-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    padding: 6px 8px 8px;
+  }
+
+  .hidden { display: none !important; }
+
+  .chevron {
+    color: var(--muted);
+    font-size: 0.8rem;
+    transition: transform 0.2s;
+  }
+  .chevron.open { transform: rotate(180deg); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⚽ FWC Sticker Tracker</h1>
+  <p>Tap stickers you have • Long-press to undo</p>
+  <div class="stats-bar">
+    <div class="stat">Checked: <span id="total-checked">0</span></div>
+    <div class="stat">Total: <span id="total-all">0</span></div>
+    <div class="stat">Remaining: <span id="total-remaining">0</span></div>
+  </div>
+  <div class="search-bar" style="margin-top:10px; margin-left:0; margin-right:0;">
+    <span class="icon">🔍</span>
+    <input type="text" id="search-input" placeholder="Search country..." oninput="filterCountries(this.value)">
+  </div>
+</header>
+
+<div class="group-container" id="main-container"></div>
+
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>Undo Check?</h3>
+    <p>Are you sure you want to uncheck <strong id="modal-card-name"></strong>?</p>
+    <div class="modal-actions">
+      <button class="btn btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-confirm" onclick="confirmUndo()">Yes, Undo</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = {
+  "FWC": { group: "Special", flag: "🏆", count: 19, prefix: "FWC", special: true },
+  "Mexico": { group: "Group A", flag: "🇲🇽", count: 20, prefix: "MEX" },
+  "South Africa": { group: "Group A", flag: "🇿🇦", count: 20, prefix: "RSA" },
+  "South Korea": { group: "Group A", flag: "🇰🇷", count: 20, prefix: "KOR" },
+  "Czechia": { group: "Group A", flag: "🇨🇿", count: 20, prefix: "CZE" },
+  "Canada": { group: "Group B", flag: "🇨🇦", count: 20, prefix: "CAN" },
+  "Bosnia-Herzegovina": { group: "Group B", flag: "🇧🇦", count: 20, prefix: "BIH" },
+  "Qatar": { group: "Group B", flag: "🇶🇦", count: 20, prefix: "QAT" },
+  "Switzerland": { group: "Group B", flag: "🇨🇭", count: 20, prefix: "SUI" },
+  "Brazil": { group: "Group C", flag: "🇧🇷", count: 20, prefix: "BRA" },
+  "Morocco": { group: "Group C", flag: "🇲🇦", count: 20, prefix: "MAR" },
+  "Haiti": { group: "Group C", flag: "🇭🇹", count: 20, prefix: "HAI" },
+  "Scotland": { group: "Group C", flag: "🏴󠁧󠁢󠁳󠁣󠁴󠁿", count: 20, prefix: "SCO" },
+  "USA": { group: "Group D", flag: "🇺🇸", count: 20, prefix: "USA" },
+  "Paraguay": { group: "Group D", flag: "🇵🇾", count: 20, prefix: "PAR" },
+  "Australia": { group: "Group D", flag: "🇦🇺", count: 20, prefix: "AUS" },
+  "Turkey": { group: "Group D", flag: "🇹🇷", count: 20, prefix: "TUR" },
+  "Germany": { group: "Group E", flag: "🇩🇪", count: 20, prefix: "GER" },
+  "Curaçao": { group: "Group E", flag: "🇨🇼", count: 20, prefix: "CUW" },
+  "Côte d'Ivoire": { group: "Group E", flag: "🇨🇮", count: 20, prefix: "CIV" },
+  "Ecuador": { group: "Group E", flag: "🇪🇨", count: 20, prefix: "ECU" },
+  "Netherlands": { group: "Group F", flag: "🇳🇱", count: 20, prefix: "NED" },
+  "Japan": { group: "Group F", flag: "🇯🇵", count: 20, prefix: "JPN" },
+  "Sweden": { group: "Group F", flag: "🇸🇪", count: 20, prefix: "SWE" },
+  "Tunisia": { group: "Group F", flag: "🇹🇳", count: 20, prefix: "TUN" },
+  "Belgium": { group: "Group G", flag: "🇧🇪", count: 20, prefix: "BEL" },
+  "Egypt": { group: "Group G", flag: "🇪🇬", count: 20, prefix: "EGV" },
+  "IR Iran": { group: "Group G", flag: "🇮🇷", count: 20, prefix: "IRN" },
+  "New Zealand": { group: "Group G", flag: "🇳🇿", count: 20, prefix: "NZL" },
+  "Spain": { group: "Group H", flag: "🇪🇸", count: 20, prefix: "ESP" },
+  "Cabo Verde": { group: "Group H", flag: "🇨🇻", count: 20, prefix: "CPV" },
+  "Saudi Arabia": { group: "Group H", flag: "🇸🇦", count: 20, prefix: "KSA" },
+  "Uruguay": { group: "Group H", flag: "🇺🇾", count: 20, prefix: "URU" },
+  "France": { group: "Group I", flag: "🇫🇷", count: 20, prefix: "FRA" },
+  "Senegal": { group: "Group I", flag: "🇸🇳", count: 20, prefix: "SEN" },
+  "Iraq": { group: "Group I", flag: "🇮🇶", count: 20, prefix: "IRQ" },
+  "Norway": { group: "Group I", flag: "🇳🇴", count: 20, prefix: "NOR" },
+  "Argentina": { group: "Group J", flag: "🇦🇷", count: 20, prefix: "ARG" },
+  "Algeria": { group: "Group J", flag: "🇩🇿", count: 20, prefix: "ALG" },
+  "Austria": { group: "Group J", flag: "🇦🇹", count: 20, prefix: "AUT" },
+  "Jordan": { group: "Group J", flag: "🇯🇴", count: 20, prefix: "JOR" },
+  "Portugal": { group: "Group K", flag: "🇵🇹", count: 20, prefix: "POR" },
+  "Congo DR": { group: "Group K", flag: "🇨🇩", count: 20, prefix: "COD" },
+  "Uzbekistan": { group: "Group K", flag: "🇺🇿", count: 20, prefix: "UZB" },
+  "Colombia": { group: "Group K", flag: "🇨🇴", count: 20, prefix: "COL" },
+  "England": { group: "Group L", flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", count: 20, prefix: "ENG" },
+  "Croatia": { group: "Group L", flag: "🇭🇷", count: 20, prefix: "CRO" },
+  "Ghana": { group: "Group L", flag: "🇬🇭", count: 20, prefix: "GHA" },
+  "Panama": { group: "Group L", flag: "🇵🇦", count: 20, prefix: "PAN" },
+};
+
+let state = JSON.parse(localStorage.getItem('fwc-stickers') || '{}');
+let pendingUndo = null;
+
+function saveState() {
+  localStorage.setItem('fwc-stickers', JSON.stringify(state));
+}
+
+function toggleSticker(id, countryName, num) {
+  const key = id;
+  if (state[key]) {
+    // Open undo modal
+    pendingUndo = { key, id };
+    document.getElementById('modal-card-name').textContent = id;
+    document.getElementById('modal-overlay').classList.add('active');
+  } else {
+    state[key] = true;
+    saveState();
+    updateButton(id, true);
+    updateProgress(countryName);
+    updateGlobalStats();
+  }
+}
+
+function confirmUndo() {
+  if (pendingUndo) {
+    const { key, id } = pendingUndo;
+    delete state[key];
+    saveState();
+    updateButton(id, false);
+    // Find country name from id
+    for (const [name, info] of Object.entries(DATA)) {
+      if (id.startsWith(info.prefix)) {
+        updateProgress(name);
+        break;
+      }
+    }
+    updateGlobalStats();
+    pendingUndo = null;
+  }
+  closeModal();
+}
+
+function closeModal() {
+  pendingUndo = null;
+  document.getElementById('modal-overlay').classList.remove('active');
+}
+
+function updateButton(id, checked) {
+  const btn = document.getElementById('btn-' + id);
+  if (btn) {
+    if (checked) {
+      btn.classList.add('checked');
+    } else {
+      btn.classList.remove('checked');
+    }
+  }
+}
+
+function updateProgress(countryName) {
+  const info = DATA[countryName];
+  if (!info) return;
+  let checked = 0;
+  for (let i = 1; i <= info.count; i++) {
+    const key = info.prefix + ' ' + i;
+    if (state[key]) checked++;
+  }
+  const pct = Math.round((checked / info.count) * 100);
+  const fill = document.getElementById('fill-' + countryName.replace(/\s/g,'_'));
+  const label = document.getElementById('label-' + countryName.replace(/\s/g,'_'));
+  if (fill) fill.style.width = pct + '%';
+  if (label) label.textContent = checked + '/' + info.count;
+}
+
+function updateGlobalStats() {
+  let checked = 0, total = 0;
+  for (const [name, info] of Object.entries(DATA)) {
+    for (let i = 1; i <= info.count; i++) {
+      total++;
+      if (state[info.prefix + ' ' + i]) checked++;
+    }
+  }
+  document.getElementById('total-checked').textContent = checked;
+  document.getElementById('total-all').textContent = total;
+  document.getElementById('total-remaining').textContent = total - checked;
+}
+
+function buildUI() {
+  const container = document.getElementById('main-container');
+  const groups = {};
+
+  for (const [name, info] of Object.entries(DATA)) {
+    if (!groups[info.group]) groups[info.group] = [];
+    groups[info.group].push({ name, ...info });
+  }
+
+  for (const [group, countries] of Object.entries(groups)) {
+    const groupLabel = document.createElement('div');
+    groupLabel.className = 'group-label';
+    groupLabel.textContent = group.toUpperCase();
+    container.appendChild(groupLabel);
+
+    for (const country of countries) {
+      const safeKey = country.name.replace(/\s/g,'_');
+
+      // Count checked
+      let checked = 0;
+      for (let i = 1; i <= country.count; i++) {
+        if (state[country.prefix + ' ' + i]) checked++;
+      }
+      const pct = Math.round((checked / country.count) * 100);
+
+      const block = document.createElement('div');
+      block.className = country.special ? 'fwc-block' : 'country-block';
+      block.id = 'block-' + safeKey;
+      block.dataset.country = country.name.toLowerCase();
+
+      const cols = country.special ? 4 : 5;
+      const gridClass = country.special ? 'fwc-grid' : 'stickers-grid';
+
+      block.innerHTML = `
+        <div class="${country.special ? 'fwc-header' : 'country-header'}" onclick="toggleBlock('${safeKey}')">
+          <div class="${country.special ? 'fwc-name' : 'country-name'}">
+            <span class="country-flag">${country.flag}</span> ${country.name}
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="country-progress" id="label-${safeKey}">${checked}/${country.count}</div>
+            <span class="chevron" id="chev-${safeKey}">▼</span>
+          </div>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="fill-${safeKey}" style="width:${pct}%"></div>
+        </div>
+        <div class="${gridClass} hidden" id="grid-${safeKey}">
+          ${Array.from({length: country.count}, (_, i) => {
+            const num = i + 1;
+            const id = country.prefix + ' ' + num;
+            const checked = state[id] ? 'checked' : '';
+            return `<button class="sticker-btn ${checked}" id="btn-${id}" onclick="toggleSticker('${id}','${country.name}',${num})"><span class="btn-prefix">${country.prefix}</span><span class="btn-num">${num}</span></button>`;
+          }).join('')}
+        </div>
+      `;
+
+      container.appendChild(block);
+    }
+  }
+}
+
+function toggleBlock(safeKey) {
+  const grid = document.getElementById('grid-' + safeKey);
+  const chev = document.getElementById('chev-' + safeKey);
+  grid.classList.toggle('hidden');
+  chev.classList.toggle('open');
+}
+
+function filterCountries(query) {
+  const q = query.toLowerCase().trim();
+  document.querySelectorAll('.country-block, .fwc-block').forEach(block => {
+    const country = block.dataset.country || '';
+    block.style.display = (!q || country.includes(q)) ? '' : 'none';
+  });
+  document.querySelectorAll('.group-label').forEach(label => {
+    // Check if any sibling blocks are visible
+    let next = label.nextElementSibling;
+    let anyVisible = false;
+    while (next && !next.classList.contains('group-label')) {
+      if (next.style.display !== 'none') anyVisible = true;
+      next = next.nextElementSibling;
+    }
+    label.style.display = anyVisible ? '' : 'none';
+  });
+}
+
+// Close modal if tapping overlay
+document.getElementById('modal-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+buildUI();
+updateGlobalStats();
+</script>
+</body>
+</html>
